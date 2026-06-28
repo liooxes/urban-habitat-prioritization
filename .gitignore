@@ -1,0 +1,8 @@
+data/processed/
+output/
+*.tif
+*.gpkg
+!data/raw/lulc_resistance_mapping.csv
+.Rhistory
+.RData
+.Rproj.user
