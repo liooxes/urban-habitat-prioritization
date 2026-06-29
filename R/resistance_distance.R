@@ -109,9 +109,9 @@ build_connections <- function(candidates, focal_points) {
 #' @param v          Two-column integer matrix of vertex index pairs
 #' @param batch_size Number of pairs solved per batch
 compute_resistance_matrix <- function(cholesky_laplacian, v, batch_size = 100) {
-  n <- nrow(cholesky_laplacian) + 1   # full graph size (reduced has n-1 rows)
+  n <- nrow(cholesky_laplacian) + 1
   k <- nrow(v)
-
+  
   b <- sparseMatrix(
     i    = c(v[, 1], v[, 2]),
     j    = rep(seq_len(k), 2),
@@ -119,20 +119,23 @@ compute_resistance_matrix <- function(cholesky_laplacian, v, batch_size = 100) {
     dims = c(n, k)
   )
   br <- b[-n, , drop = FALSE]
-
+  
   batches <- split(seq_len(k), ceiling(seq_len(k) / batch_size))
-
+  
   r_list <- lapply(batches, function(idx) {
-    br_batch    <- br[, idx, drop = FALSE]
-    phi_r_batch <- solve(cholesky_laplacian, br_batch)
-
-    phi_batch        <- matrix(0, nrow = n, ncol = length(idx))
-    phi_batch[-n, ]  <- as.matrix(phi_r_batch)
-
-    phi_batch[cbind(v[idx, 1], seq_along(idx))] -
-      phi_batch[cbind(v[idx, 2], seq_along(idx))]
+    phi_r <- as.matrix(solve(cholesky_laplacian, br[, idx, drop = FALSE]))
+    
+    # rows in the reduced system (grounded node n is dropped, so index as-is)
+    # if v[,1] or v[,2] == n, voltage is 0 — handle via pmin
+    row1 <- v[idx, 1]
+    row2 <- v[idx, 2]
+    
+    phi1 <- ifelse(row1 == n, 0, phi_r[cbind(row1, seq_along(idx))])
+    phi2 <- ifelse(row2 == n, 0, phi_r[cbind(row2, seq_along(idx))])
+    
+    phi1 - phi2
   })
-
+  
   unlist(r_list, use.names = FALSE)
 }
 

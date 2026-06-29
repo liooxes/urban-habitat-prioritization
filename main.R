@@ -21,7 +21,8 @@ message("=== Step (a): build cost surface ===")
 target_raster <- build_target_raster(
   bounds_path  = paths$municipality_bounds,
   buffer_dist  = params$extent_buffer,
-  resolution   = params$surface_res
+  resolution   = params$surface_res,
+  layer        = 'windisch'
 )
 
 lulc_res <- build_lulc_resistance(
@@ -48,6 +49,8 @@ resistance <- combine_resistance_layers(
 )
 
 focal_points <- extract_focal_points(paths$av_gpkg)
+# debugging: select subset
+focal_points <- focal_points[c(105,106),]
 
 # ── STEP (b): cost distances ──────────────────────────────────────────────────
 message("=== Step (b): compute cost distances ===")
@@ -102,10 +105,14 @@ candidates <- sample_grid(
 candidates$id <- seq_len(nrow(candidates))
 message(sprintf("%d candidate nodes generated.", nrow(candidates)))
 
+# debugging: select random subset from candidates
+idx <- sample(1:nrow(candidates), 100) |> sort()
+candidates <- candidates[idx, ]
+
 # ── STEP (f): resistance distance ─────────────────────────────────────────────
 message("=== Step (f): compute resistance distances ===")
 
-resistances <- compute_all_resistances(
+profvis({resistances <- compute_all_resistances(
   focal_points       = focal_points,
   candidates         = candidates,
   intersection_areas = candidate_zones,
@@ -113,7 +120,7 @@ resistances <- compute_all_resistances(
   extension          = params$focal_extension,
   directions         = params$directions,
   batch_size         = params$batch_size
-)
+)})
 
 # ── STEP (g): global connectivity ────────────────────────────────────────────
 message("=== Step (g): evaluate global connectivity ===")

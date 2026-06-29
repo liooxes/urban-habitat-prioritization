@@ -151,7 +151,7 @@ combine_resistance_layers <- function(lulc_resistance, barrier_resistance,
 #'
 #' @param av_path   Path to AV GeoPackage
 #' @param art_value Attribute value for lentic water bodies
-#' @param layer     additional values for `vect`, e.g. `layer`
+#' @param ...       additional values for `vect`, e.g. `layer`
 extract_focal_points <- function(av_path,
                                   art_value = "Gewaesser.stehendes",
                                  ...) {
@@ -168,9 +168,10 @@ extract_focal_points <- function(av_path,
 #' @param buffer_dist Buffer distance in metres
 #' @param resolution  Raster resolution in metres (default 1 m)
 #' @param crs         CRS string or EPSG code; if NULL, taken from bounds
+#' @param ...         additional values for `vect`, e.g. `layer`
 build_target_raster <- function(bounds_path, buffer_dist = 500,
-                                 resolution = 1, crs = NULL) {
-  bounds <- vect(bounds_path)
+                                 resolution = 1, crs = NULL, ...) {
+  bounds <- vect(bounds_path, ...)
   target_extent <- bounds |>
     buffer(buffer_dist) |>
     ext()

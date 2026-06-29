@@ -5,4 +5,5 @@ output/
 !data/raw/lulc_resistance_mapping.csv
 .Rhistory
 .RData
+.Rproj
 .Rproj.user
