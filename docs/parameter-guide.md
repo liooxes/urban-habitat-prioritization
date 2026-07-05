@@ -1,50 +1,44 @@
 # Parameter Guide
 
-All parameters are set in the `params` list at the top of `main.R`. This
+All parameters are set in the `params` list at in `R/CONFIG.R`. This
 document explains what each parameter controls, how sensitive the outputs are to
-it, and how to choose sensible values for a new study area.
+it, and how to choose values for a new study area.
 
 ---
 
 ## Movement Threshold (`threshold`)
 
-**What it controls.** The maximum cost-distance a species can travel from a
-focal node. It governs three things simultaneously: which focal nodes are
-connected by an edge in the habitat graph, which movement-range polygons are
-large enough to overlap and form candidate zones, and which candidate nodes are
-evaluated for resistance distance.
+**What it controls.** The maximum cost distance a species can travel from a
+focal node. It has influence on three things simultaneously:
+
+ - which focal nodes are connected by an edge in the habitat graph
+ - how large movement range polygons are
+ - how candidate zones are delineated by overlapping those movement range polygons
+ 
+The latter aspects determine between which focal nodes and candidate nodes resistance distance is computed.
 
 **Ecological interpretation.** The threshold should be grounded in the
 documented movement capacity of a species or species group relevant to the
 planning context. In the Windisch case study, 800 m corresponds to the movement
-radius of the common toad (*Bufo bufo*, Sinsch, 1990), used as a conservative
+radius of the common toad (*Bufo bufo*, [Sinsch, 1990](https://www.researchgate.net/profile/Ulrich-Sinsch/publication/281968586_The_orientation_behaviour_of_three_toad_species_genus_Bufo_displaced_from_the_breeding_site/links/55fff20f08ae07629e51e783/The-orientation-behaviour-of-three-toad-species-genus-Bufo-displaced-from-the-breeding-site.pdf?__cf_chl_f_tk=IyjnM8.N.op9qZIheaLkSBsoyHCVz_p9bNe_.F9Y94E-1783269081-1.0.1.1-EBKbipui2S1Ab4syzxD75V6sm0afmJe7Wj7dATlIG9I)), used as a conservative
 proxy for a broader wetland species assemblage. Species with greater mobility
 (birds, dragonflies) benefit from a network designed around this proxy.
 
 **Sensitivity.** Threshold distance is the single most influential parameter in
-the framework. Increasing it connects more nodes, reduces the number of isolated
-components, and progressively eliminates candidate zones as previously
+the framework aside from the provided cost surface. Increasing it connects more existing focal nodes and reduces the number of isolated
+components. Thererfore, it progressively eliminates candidate zones as previously
 disconnected pairs become directly linked. At very high thresholds, almost all
 nodes are connected and no candidate zones remain. At very low thresholds, no
 movement ranges overlap and no candidate zones are generated.
 
-<!-- FIGURE: insert Table 2 from thesis — the sensitivity table showing how network
-     edges, component count, candidate zone count, and candidate node count change
-     across threshold distances from 400 to 1,600 m -->
-
-<!-- FIGURE: insert Figures B1–B6 from thesis Appendix B — the six threshold
-     sensitivity figures showing graph, movement ranges, and candidate zones
-     at each tested distance; these make the nonlinear behaviour visible -->
-
 **How to choose.** Start with a published movement radius for a species or guild
 relevant to your target habitat type. Then run the framework at that value and at
-±25% and ±50% to assess stability (see thesis Appendix B for an example). If
-candidate zones appear and disappear dramatically across a small range, the
+±25% and ±50% to assess stability. If candidate zones appear and disappear dramatically across a small range, the
 threshold is sitting at a tipping point and results should be interpreted with
 caution.
 
-**Recommended range.** For urban wetland connectivity in central Europe: 600–
-1,200 m. Below 600 m, few overlaps emerge in dense urban fabric. Above 1,200 m,
+**Recommended range.** Using the provided scripts to produce the cost surface a threshold in the range of 600–
+1,200 meters is appropriate. Below 600 meters, overlaps do not emerge in dense urban fabric where movement costs are large. Above 1,200 meters,
 most nodes are already connected and the analysis loses discriminatory power.
 
 ---
@@ -52,36 +46,29 @@ most nodes are already connected and the analysis loses discriminatory power.
 ## Candidate Resolution (`candidate_res`)
 
 **What it controls.** The spacing of the regular point grid used to sample
-candidate zones, in metres. This directly determines both the spatial precision
+candidate zones, in meters. This directly determines both the spatial precision
 of the output and the number of candidate nodes that must be evaluated in the
 resistance distance step.
 
 **Sensitivity.** The relationship between resolution and runtime is
-approximately quadratic: halving the grid spacing roughly quadruples the number
-of candidate nodes. The relationship between resolution and output quality,
-measured as Pearson correlation with the 1 m baseline, is sublinear: moving from
-1 m to 5 m costs r = 0.12 in rank correspondence; moving from 5 m to 10 m costs
-only a further r = 0.08.
+approximately quadratic in theory. Yet, the code base is not optimized to this point. Therefore, this is not true at the time. If the code base is optimized halving the grid spacing roughly quadruples the number
+of candidate nodes. The conducted experiments have shown a large Pearson correlation within the the range of 1 to 10 meters.
 
-<!-- FIGURE: insert Table 3 from thesis — the resolution sensitivity table with
-     node counts, runtimes, and correlations at 1, 5, and 10 m -->
-
-<!-- FIGURE: insert Figure 6 from thesis — the priority rasters at 1 m and 10 m
-     side by side, showing that the spatial pattern is largely preserved -->
+![Comparison of local results between different resolution. At larger resolution lead to a loss in details at the edges of different areas.](img/resolution_comparison.png)
 
 **How to choose.** Match candidate resolution to the planning decision scale. If
-the output is used to identify individual parcels or garden plots, 1–2 m is
-appropriate but computationally demanding. For neighbourhood-scale or municipal-
-scale planning, 5 m provides a good balance. Use 10 m for rapid exploratory
+the output is used to identify individual parcels or garden plots, 1–2 meters is
+appropriate but computationally demanding. For neighborhood-scale or municipal-
+scale planning, 5 meters provides a good balance. Use 10 meters or larger for rapid exploratory
 analysis or large study areas.
 
-| Resolution | Nodes (Windisch) | Runtime | Use case |
+| Resolution | Nodes (Test Case) | Runtime | Use case |
 |-----------|-----------------|---------|----------|
 | 1 m | 80,338 | ~6 hours | High-precision output |
 | 5 m | 3,211 | ~21 min | Standard analysis |
-| 10 m | 797 | ~8 min | Rapid exploration |
+| >10 m | 797 | ~8 min | Rapid exploration |
 
-Note: runtimes are specific to the Windisch extent and will scale with study
+Note: runtimes are specific to the extent in the figures above and will scale with study
 area size and the number of candidate zones.
 
 ---
@@ -89,7 +76,7 @@ area size and the number of candidate zones.
 ## Priority Weights (`w_global`, `w_degree`, `w_access`)
 
 **What they control.** The relative contribution of the three scoring metrics to
-the final priority index. Weights are renormalised automatically if they do not
+the final priority index. Weights are normalized automatically if they do not
 sum to 1.
 
 **Interpretation of each metric:**
@@ -106,7 +93,7 @@ the existing network, not just two nodes.
 `w_access` (default 0.25) — weight for accessibility, defined as the inverse of
 the maximum resistance to any connected focal node. A high score means the
 candidate is easily reachable from all connected nodes, not just one. This
-penalises locations that depend on a single narrow corridor for their
+penalizes locations that depend on a single narrow corridor for their
 connectivity.
 
 **How to adjust.** The default weights balance the absence of a second global
@@ -137,9 +124,8 @@ fixed normalisation range before computing scores.
 surface and focal point search extend, in metres.
 
 **Why it matters.** Focal nodes just outside the study area boundary contribute
-movement ranges that may overlap with nodes inside. Excluding them would create
-artificial edge effects at the boundary. The 500 m default is a conservative
-choice: it exceeds the movement range of most candidate pairs at the 800 m
+movement ranges that may overlap with nodes inside. The 500 meter default is a conservative
+choice: it exceeds the movement range of most candidate pairs at the 800 meter
 threshold while keeping the resistance raster manageable in size.
 
 ---
@@ -181,4 +167,4 @@ in the resistance distance computation.
 step (f), reduce `batch_size` (e.g. to 50 or 25). The results are identical
 regardless of batch size; only memory usage changes. Increasing it above 100
 rarely improves speed because memory allocation is already the dominant cost at
-this scale (see thesis Appendix F).
+this scale.
