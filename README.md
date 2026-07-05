@@ -13,6 +13,8 @@ Applied Sciences), it was first applied to the municipalities of
 Windisch and Brugg (CH) in support of a legally mandated wetland
 restoration target.
 
+![Unlike the current centrality method, which identifies bottlenecks, this toolbox uses resistance distance to detect opportunities. Priority areas are placed in larger open spaces between nodes rather than close to existing ones or in narrow corridors.](docs/img/opportunities_vs_bottleneck.png)
+
 ------------------------------------------------------------------------
 
 ## How it works
@@ -23,7 +25,7 @@ Computing these resistances is computationally demanding. Therefore, candidate z
 ![The general workflow consist of data preparation (a), the main
 contribution including pre-filtering, graph construction and resistance
 distance computation (b-f) and finally the prioritization
-(g-h)](overview.png)
+(g-h)](docs/img/overview.png)
 
 The workflow runs in eight sequential steps:
 
@@ -39,6 +41,8 @@ The workflow runs in eight sequential steps:
 | h | `R/06_prioritization.R` | Score local metrics and combine into priority index |
 
 ------------------------------------------------------------------------
+
+Additional information is available in `docs`.
 
 ## Inputs
 
