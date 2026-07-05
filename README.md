@@ -1,9 +1,3 @@
----
-editor_options: 
-  markdown: 
-    wrap: 72
----
-
 # Urban Habitat Prioritisation
 
 Identifies priority locations for new habitat creation in urban
